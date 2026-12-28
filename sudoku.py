@@ -41,19 +41,53 @@ def random_sudoku(all_sudokus: list) -> list[list] | str:
     return all_sudokus[random_index]
 
 
-def check_field(one_sudoku: list):
-    count_lines_eq_9 = 0
+def check_field(one_sudoku: list) -> bool:
+
+    if len(one_sudoku) != 9:
+        return False
 
     for line in one_sudoku:
-        print(line)
-        if len(line) == 9:
-            count_lines_eq_9 += 1
+        if len(line) != 9:
+            return False
 
-    if count_lines_eq_9 == 9:
-        return True
+    return True
+
+
+def validation_types(one_sudoku: list) -> bool:
+    if not one_sudoku:
+        return False
+
+    for line in one_sudoku:
+        is_all_int = all(type(integer) is int for integer in line)
+
+        if not is_all_int:
+            return False
+
+    return True
+
+
+def validation_range(one_sudoku: list) -> bool:
+    if not one_sudoku:
+        return False
+
+    for line in one_sudoku:
+        is_valid = all(0 <= x <= 9 for x in line)
+
+        if not is_valid:
+            return False
+
+    return True
+
+
+def check_not_null(one_sudoku: list) -> bool:
+
+    for line in one_sudoku:
+        if sum(line) > 0:
+            return True
+
+    return False
 
 
 puzzles = load_sudoku("sudoku.txt")
-random_puzzle = random_sudoku(puzzles)
-checking = check_field(random_puzzle)
-print(checking)
+random_puzzle = random_sudoku(puzzles)  # type: ignore
+checking = check_field(random_puzzle)  # type: ignore
