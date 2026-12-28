@@ -88,6 +88,27 @@ def check_not_null(one_sudoku: list) -> bool:
     return False
 
 
+def check_norep_line(one_sudoku: list) -> bool:
+    for line in one_sudoku:
+        no_zeros = [x for x in line if x != 0]
+        if len(no_zeros) != len(set(no_zeros)):
+            return False
+
+    return True
+
+
+def check_norep_col(one_sudoku: list) -> bool:
+
+    for col in zip(
+        *one_sudoku
+    ):  # * - убирает квадаратные скобки, а zip ерёт 1-й элемент из 1-й строки, 1-й из 2-й, 1-й из 3-й и кладёт их вместе в кортеж col
+        no_zeros = [x for x in col if x != 0]
+        if len(no_zeros) != len(set(no_zeros)):
+            return False
+
+    return True
+
+
 puzzles = load_sudoku("sudoku.txt")
 random_puzzle = random_sudoku(puzzles)  # type: ignore
 checking = check_field(random_puzzle)  # type: ignore
