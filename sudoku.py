@@ -34,12 +34,26 @@ def load_sudoku(filename: str) -> list[list[int]] | str:
     return all_sudokus
 
 
-def random_sudoku(all_sudokus: list):
+def random_sudoku(all_sudokus: list) -> list[list] | str:
+    if not all_sudokus:
+        return "Коллекция пуста!"
     random_index = random.randrange(len(all_sudokus))
     return all_sudokus[random_index]
 
 
-puzzels = load_sudoku("sudoku.txt")
-random_puzzle = random_sudoku(puzzels)
+def check_field(one_sudoku: list):
+    count_lines_eq_9 = 0
 
-print(random_puzzle)
+    for line in one_sudoku:
+        print(line)
+        if len(line) == 9:
+            count_lines_eq_9 += 1
+
+    if count_lines_eq_9 == 9:
+        return True
+
+
+puzzles = load_sudoku("sudoku.txt")
+random_puzzle = random_sudoku(puzzles)
+checking = check_field(random_puzzle)
+print(checking)
