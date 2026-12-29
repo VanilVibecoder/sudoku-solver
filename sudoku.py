@@ -101,7 +101,7 @@ def check_norep_col(one_sudoku: list) -> bool:
 
     for col in zip(
         *one_sudoku
-    ):  # * - убирает квадаратные скобки, а zip ерёт 1-й элемент из 1-й строки, 1-й из 2-й, 1-й из 3-й и кладёт их вместе в кортеж col
+    ):  # * - убирает квадаратные скобки, а zip берёт 1-й элемент из 1-й строки, 1-й из 2-й, 1-й из 3-й и кладёт их вместе в кортеж col
         no_zeros = [x for x in col if x != 0]
         if len(no_zeros) != len(set(no_zeros)):
             return False
@@ -109,6 +109,46 @@ def check_norep_col(one_sudoku: list) -> bool:
     return True
 
 
+def check_rect(one_sudoku: list) -> bool:
+    blocks_left = []
+    blocks_mid = []
+    blocks_right = []
+
+    for line in one_sudoku:
+        top_row = line[0:3]  # левый столб
+        mid_row = line[3:6]  # средний столб
+        bottom_row = line[6:9]  # правый столб
+
+        blocks_left.append(top_row)
+        blocks_mid.append(mid_row)
+        blocks_right.append(bottom_row)
+
+    box = []
+    for i in range(0, 7, 3):
+        box.append(blocks_left[i : i + 3])
+        box.append(blocks_mid[i : i + 3])
+        box.append(blocks_right[i : i + 3])
+
+    full_box = []
+
+    for b in box:
+        numbers = []
+        for i in b:
+            numbers.extend(i)
+        full_box.append(numbers)
+
+    for box in full_box:
+        digits = [x for x in box if x != 0]
+
+    is_valid = len(digits) == len(set(digits))
+    if is_valid:  # noqa: SIM103
+        return True
+
+    return False
+
+
 puzzles = load_sudoku("sudoku.txt")
 random_puzzle = random_sudoku(puzzles)  # type: ignore
 checking = check_field(random_puzzle)  # type: ignore
+check_block_9 = check_rect(random_puzzle)
+print(check_block_9)
