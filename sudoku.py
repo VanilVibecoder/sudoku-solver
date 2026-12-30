@@ -1,4 +1,5 @@
 import random
+from copy import deepcopy
 
 
 def load_sudoku(filename: str) -> list[list[int]] | str:
@@ -144,7 +145,13 @@ def check_rect(one_sudoku: list) -> bool:
     return True
 
 
-def find_solve(one_sudoku: list):
+solution_counter = 0
+saved_solution = []
+
+
+def find_solve(one_sudoku: list) -> bool:
+    global solution_counter
+    global saved_solution
 
     for i, line in enumerate(one_sudoku):
         for idx, num in enumerate(line):
@@ -161,13 +168,40 @@ def find_solve(one_sudoku: list):
 
                 one_sudoku[i][idx] = num
                 return False
-    print(one_sudoku)
-    return True
+    solution_counter += 1
+    if solution_counter == 1:
+        saved_solution = deepcopy(one_sudoku)
+        return False
+    elif solution_counter == 2:
+        return True
 
 
 puzzles = load_sudoku("sudoku.txt")
 random_puzzle = random_sudoku(puzzles)  # type: ignore
-checking = check_field(random_puzzle)  # type: ignore
-check_block_9 = check_rect(random_puzzle)  # type: ignore
-solve = find_solve(random_puzzle)  # type: ignore
-print(solve)
+checking_field = check_field(random_puzzle)  # type: ignore
+check_block_rect = check_rect(random_puzzle)  # type: ignore
+check_validate_types = validation_types(random_puzzle)  # type: ignore
+check_not_null_func = check_not_null(random_puzzle)  # type: ignore
+validation_range_func = validation_range(random_puzzle)  # type: ignore
+check_norep_col_func = check_norep_col(random_puzzle)  # type: ignore
+check_norep_line_func = check_norep_line(random_puzzle)  # type: ignore
+
+
+if (
+    check_block_rect
+    and checking_field
+    and check_validate_types
+    and check_not_null_func
+    and validation_range_func
+    and check_norep_col_func
+    and check_norep_line_func
+):
+    find_solve(random_puzzle)  # type: ignore
+    if solution_counter == 0:
+        print("Нет решений")
+    elif solution_counter == 1:
+        print("Поздравляю Иван", saved_solution)
+    elif solution_counter > 1:
+        print("Много решений", saved_solution)
+else:
+    print("Не валдиное поле")
