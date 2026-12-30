@@ -149,7 +149,7 @@ solution_counter = 0
 saved_solution = []
 
 
-def find_solve(one_sudoku: list) -> bool:
+def find_solve(one_sudoku: list):
     global solution_counter
     global saved_solution
 
@@ -176,6 +176,22 @@ def find_solve(one_sudoku: list) -> bool:
         return True
 
 
+def draw_field(one_sudoku: list):
+
+    top = "┌─────────┬─────────┬─────────┐"
+    mid = "├─────────┼─────────┼─────────┤"
+    bot = "└─────────┴─────────┴─────────┘"
+
+    row_template = "│ {}  {}  {} │ {}  {}  {} │ {}  {}  {} │"
+
+    print(top)
+    for i in range(9):
+        print(row_template.format(*one_sudoku[i]))
+        if i == 2 or i == 5:
+            print(mid)
+    print(bot)
+
+
 puzzles = load_sudoku("sudoku.txt")
 random_puzzle = random_sudoku(puzzles)  # type: ignore
 checking_field = check_field(random_puzzle)  # type: ignore
@@ -200,7 +216,8 @@ if (
     if solution_counter == 0:
         print("Нет решений")
     elif solution_counter == 1:
-        print("Поздравляю Иван", saved_solution)
+        draw_field_func = draw_field(saved_solution)  # type: ignore
+        print("Поздравляю Иван", draw_field_func)
     elif solution_counter > 1:
         print("Много решений", saved_solution)
 else:
