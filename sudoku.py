@@ -1,7 +1,5 @@
 import random
 
-# import pathlib
-
 
 def load_sudoku(filename: str) -> list[list[int]] | str:
     if not filename:
@@ -115,13 +113,13 @@ def check_rect(one_sudoku: list) -> bool:
     blocks_right = []
 
     for line in one_sudoku:
-        top_row = line[0:3]  # левый столб
+        left_row = line[0:3]  # левый столб
         mid_row = line[3:6]  # средний столб
-        bottom_row = line[6:9]  # правый столб
+        right_row = line[6:9]  # правый столб
 
-        blocks_left.append(top_row)
+        blocks_left.append(left_row)
         blocks_mid.append(mid_row)
-        blocks_right.append(bottom_row)
+        blocks_right.append(right_row)
 
     box = []
     for i in range(0, 7, 3):
@@ -139,16 +137,37 @@ def check_rect(one_sudoku: list) -> bool:
 
     for box in full_box:
         digits = [x for x in box if x != 0]
+        is_valid = len(digits) == len(set(digits))
+        if not is_valid:
+            return False
 
-    is_valid = len(digits) == len(set(digits))
-    if is_valid:  # noqa: SIM103
-        return True
+    return True
 
-    return False
+
+def find_solve(one_sudoku: list):
+
+    for i, line in enumerate(one_sudoku):
+        for idx, num in enumerate(line):
+            if num == 0:
+                for candidate in range(1, 10):
+                    one_sudoku[i][idx] = candidate
+                    if (
+                        check_rect(one_sudoku)
+                        and check_norep_col(one_sudoku)
+                        and check_norep_line(one_sudoku)
+                        and find_solve(one_sudoku)
+                    ):
+                        return True
+
+                one_sudoku[i][idx] = num
+                return False
+    print(one_sudoku)
+    return True
 
 
 puzzles = load_sudoku("sudoku.txt")
 random_puzzle = random_sudoku(puzzles)  # type: ignore
 checking = check_field(random_puzzle)  # type: ignore
-check_block_9 = check_rect(random_puzzle)
-print(check_block_9)
+check_block_9 = check_rect(random_puzzle)  # type: ignore
+solve = find_solve(random_puzzle)  # type: ignore
+print(solve)
